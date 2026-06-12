@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Attendance Plus</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════ HEADER ═══════════════════════════ -->
+<header class="header">
+  <div class="header-left">
+    <span class="logo">📡 Smart Attendance+</span>
+    <span class="badge" id="badge-sesion">Sin sesión</span>
+    <span class="badge badge-fps" id="badge-fps">-- FPS</span>
+  </div>
+  <div class="header-right">
+    <span class="badge badge-alert" id="badge-alertas">0 alertas</span>
+    <span class="badge badge-ok" id="badge-yolo">YOLO ✓</span>
+    <span class="badge badge-ok" id="badge-fr">FR --</span>
+  </div>
+</header>
+
+<!-- ═══════════════════════════ CONTROLES ═══════════════════════════ -->
+<section class="controles">
+  <div class="ctrl-grupo">
+    <input type="text" id="input-materia" placeholder="Nombre de la materia"
+           value="Clase General" class="input-text">
+    <button class="btn btn-green" onclick="iniciarSesion()">▶ Iniciar Sesión</button>
+    <button class="btn btn-red"   onclick="cerrarSesion()">■ Cerrar Sesión</button>
+    <button class="btn btn-blue"  onclick="recargarEncodings()">↻ Recargar Rostros</button>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ TABS ═══════════════════════════ -->
+<nav class="tabs-nav">
+  <button class="tab-btn active" onclick="mostrarTab('vivo', this)">
+    📹 En Vivo
+  </button>
+  <button class="tab-btn" onclick="mostrarTab('distraccion', this)">
+    📱 Distracción
+  </button>
+  <button class="tab-btn" onclick="mostrarTab('reportes', this)">
+    📊 Reportes
+  </button>
+</nav>
+
+<!-- ═══════════════════════════ TAB: EN VIVO ═══════════════════════════ -->
+<div id="tab-vivo" class="tab-content active">
+  <div class="grid-2">
+
+    <!-- Video stream -->
+    <div class="card">
+      <div class="card-title">📹 Video en Tiempo Real</div>
+      <div class="video-wrap">
+        <img id="video-stream" src="/api/video" alt="Video" class="video-img">
+      </div>
+    </div>
+
+    <!-- Panel derecho -->
+    <div class="panel-right">
+
+      <!-- Asistencia -->
+      <div class="card card-sm">
+        <div class="card-title">✅ Asistencia</div>
+        <div id="lista-asistencia" class="lista-scroll">
+          <div class="empty-msg">Sin registros</div>
+        </div>
+      </div>
+
+      <!-- Alertas activas -->
+      <div class="card card-sm">
+        <div class="card-title">🚨 Alertas Activas</div>
+        <div id="lista-alertas" class="lista-scroll">
+          <div class="empty-msg">Sin alertas</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ TAB: DISTRACCIÓN ═══════════════════════════ -->
+<div id="tab-distraccion" class="tab-content">
+
+  <!-- Barra de resumen -->
+  <div class="dist-resumen">
+    <div class="resumen-item">
+      <div class="resumen-num" id="res-score-clase">--</div>
+      <div class="resumen-label">Score promedio clase</div>
+    </div>
+    <div class="resumen-item">
+      <div class="resumen-num" id="res-distraidos">--</div>
+      <div class="resumen-label">Estudiantes distraídos</div>
+    </div>
+    <div class="resumen-item">
+      <div class="resumen-num" id="res-alertas-dist">--</div>
+      <div class="resumen-label">Alertas de distracción</div>
+    </div>
+    <div class="resumen-item">
+      <div class="resumen-num" id="res-con-celular">--</div>
+      <div class="resumen-label">Con celular activo</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+
+    <!-- Cards de estudiantes -->
+    <div class="card">
+      <div class="card-title">👤 Distracción por Estudiante</div>
+      <div id="contenedor-estudiantes" class="estudiantes-grid">
+        <div class="empty-msg">Esperando datos de cámara...</div>
+      </div>
+    </div>
+
+    <!-- Panel derecho: timeline + alertas -->
+    <div class="panel-right">
+
+      <div class="card card-sm">
+        <div class="card-title">📈 Línea de Tiempo</div>
+        <canvas id="canvas-timeline" width="400" height="160"></canvas>
+        <div id="timeline-legend" class="timeline-legend"></div>
+      </div>
+
+      <div class="card card-sm">
+        <div class="card-title">⚠️ Alertas de Distracción</div>
+        <div id="lista-alertas-dist" class="lista-scroll">
+          <div class="empty-msg">Sin alertas</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ TAB: REPORTES ═══════════════════════════ -->
+<div id="tab-reportes" class="tab-content">
+  <div class="grid-2">
+
+    <div class="card">
+      <div class="card-title">📄 Generar Reportes</div>
+      <div class="reportes-btns">
+        <button class="btn btn-blue btn-lg" onclick="generarReporte('pdf')">
+          📄 Reporte PDF completo
+        </button>
+        <button class="btn btn-blue btn-lg" onclick="generarReporte('csv_asistencia')">
+          📋 CSV Asistencia
+        </button>
+        <button class="btn btn-blue btn-lg" onclick="generarReporte('csv_comportamiento')">
+          📋 CSV Comportamiento
+        </button>
+        <button class="btn btn-blue btn-lg" onclick="generarReporte('txt')">
+          📝 Resumen ejecutivo TXT
+        </button>
+      </div>
+      <div id="reporte-resultado" class="reporte-ok" style="display:none;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 Estadísticas de Distracción</div>
+      <div id="tabla-estadisticas" class="lista-scroll">
+        <div class="empty-msg">Cargando estadísticas...</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════ TOAST ═══════════════════════════ -->
+<div id="toast" class="toast"></div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>

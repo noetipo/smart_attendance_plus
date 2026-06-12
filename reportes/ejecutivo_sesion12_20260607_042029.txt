@@ -1,0 +1,11 @@
+============================================================
+SMART ATTENDANCE PLUS — REPORTE EJECUTIVO
+Sesión #12 | 07/06/2026 04:20
+============================================================
+  Asistentes         : 0
+  Detecciones total  : 0
+  Alertas            : 0 (0 críticas)
+  Tasa distracción   : 0.0%
+  Nivel dist. prom.  : 0
+
+Comportamiento por estudiante:
